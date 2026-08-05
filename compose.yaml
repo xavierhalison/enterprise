@@ -1,0 +1,66 @@
+services:
+  # Banco de dados PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: springboot-postgres
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - spring-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PGAdmin para gerenciar o banco (opcional)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: springboot-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - spring-network
+
+  # Aplicação Spring Boot (compilada com Maven/Gradle)
+  # spring-app:
+  #   build: .
+  #   restart: on-failure
+  #   container_name: springboot-app
+  #   ports:
+  #     - "8080:8080"
+  #   volumes:
+  #     - ./api/target:/app
+  #   environment:
+  #     SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.PostgreSQLDialect
+  #     SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/empresas_db
+  #     SPRING_DATASOURCE_USERNAME: postgres
+  #     SPRING_DATASOURCE_PASSWORD: postgres
+  #     SPRING_JPA_HIBERNATE_DDL_AUTO: update
+  #     SPRING_JPA_SHOW_SQL: "true"
+  #     SPRING_DATASOURCE_HIKARI_CONNECTION-TIMEOUT: "60000"
+  #     SPRING_DATASOURCE_HIKARI_INITIALIZATION-FAIL-TIMEOUT: "60000"
+  #     SPRING_JPA_PROPERTIES_HIBERNATE_JDBC_TIME_ZONE: "UTC"
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   networks:
+  #     - spring-network
+
+networks:
+  spring-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
